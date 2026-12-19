@@ -1,0 +1,73 @@
+import numpy as np
+from scipy import stats
+import matplotlib.pyplot as plt
+
+# Sample download speeds
+speeds = np.array([
+    98, 102, 95, 99, 101, 97, 96, 100, 94, 103,
+    92, 99, 98, 97, 101, 95, 96, 100, 93, 98
+])
+
+mu0 = 100
+alpha = 0.05
+n = len(speeds)
+
+# Statistical calculations
+mean = np.mean(speeds)
+sd = np.std(speeds, ddof=1)
+se = sd / np.sqrt(n)
+df = n - 1
+
+t_stat = (mean - mu0) / se
+t_crit = stats.t.ppf(alpha, df)
+p_value = stats.t.cdf(t_stat, df)
+
+# Display results
+print("PRACTICAL A: ONE SAMPLE T-TEST")
+print("--------------------------------")
+print("H0: Mean >= 100 Mbps")
+print("H1: Mean < 100 Mbps")
+print("Sample Size:", n)
+print("Sample Mean:", round(mean, 4))
+print("Standard Deviation:", round(sd, 4))
+print("Standard Error:", round(se, 4))
+print("Degrees of Freedom:", df)
+print("T-statistic:", round(t_stat, 4))
+print("Critical Value:", round(t_crit, 4))
+print("P-value:", round(p_value, 4))
+
+# Decision
+if p_value < alpha:
+    print("Decision: Reject H0")
+    print("Average speed is less than 100 Mbps.")
+else:
+    print("Decision: Fail to Reject H0")
+    print("Insufficient evidence that average speed is less than 100 Mbps.")
+
+# Graph
+x = np.linspace(-4, 4, 500)
+y = stats.t.pdf(x, df)
+
+plt.figure(figsize=(8, 5))
+plt.plot(x, y, color="black")
+
+plt.fill_between(
+    x, y, 0,
+    where=(x <= t_crit),
+    color="red",
+    alpha=0.4,
+    label="Rejection Region"
+)
+
+plt.axvline(t_stat, color="blue", linestyle="--",
+            label="T-statistic")
+plt.axvline(t_crit, color="red", linestyle=":",
+            label="Critical Value")
+
+plt.title("One Sample T-Test (Left-Tailed)")
+plt.xlabel("T Value")
+plt.ylabel("Probability Density")
+plt.legend()
+plt.grid()
+plt.show()
+
