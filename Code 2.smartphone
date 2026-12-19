@@ -1,0 +1,95 @@
+import numpy as np
+from scipy import stats
+import matplotlib.pyplot as plt
+
+# Battery life data (in hours)
+brand_A = np.array([
+    10, 11, 9, 12, 10, 11, 9, 10, 12, 11
+])
+
+brand_B = np.array([
+    8, 9, 7, 10, 8, 9, 7, 8, 10, 9
+])
+
+# Significance level
+alpha = 0.05
+
+# Sample sizes
+n1 = len(brand_A)
+n2 = len(brand_B)
+
+# Calculate sample means
+mean_A = np.mean(brand_A)
+mean_B = np.mean(brand_B)
+
+# Calculate standard deviations
+sd_A = np.std(brand_A, ddof=1)
+sd_B = np.std(brand_B, ddof=1)
+
+# Independent two-sample t-test (Welch's test)
+t_stat, p_value = stats.ttest_ind(
+    brand_A,
+    brand_B,
+    equal_var=False,
+    alternative="two-sided"
+)
+
+# Degrees of freedom (Welch-Satterthwaite)
+v1 = sd_A**2 / n1
+v2 = sd_B**2 / n2
+
+df = (v1 + v2)**2 / (
+    (v1**2 / (n1 - 1)) + (v2**2 / (n2 - 1))
+)
+
+# Critical t-value
+t_crit = stats.t.ppf(1 - alpha / 2, df)
+
+# Display results
+print("PRACTICAL B: TWO-SAMPLE T-TEST")
+print("-----------------------------------")
+
+print("H0: Mean battery life of Brand A = Brand B")
+print("H1: Mean battery life of Brand A != Brand B")
+
+print("-----------------------------------")
+print("Brand A Mean       =", round(mean_A, 4))
+print("Brand B Mean       =", round(mean_B, 4))
+print("Brand A Std Dev    =", round(sd_A, 4))
+print("Brand B Std Dev    =", round(sd_B, 4))
+print("Sample Size A      =", n1)
+print("Sample Size B      =", n2)
+print("Degrees of Freedom =", round(df, 4))
+print("T-statistic        =", round(t_stat, 4))
+print("Critical Value     =", round(t_crit, 4))
+print("P-value            =", round(p_value, 4))
+
+print("-----------------------------------")
+
+# Decision
+if p_value < alpha:
+    print("Decision: Reject H0")
+    print("Conclusion: There is a significant difference")
+    print("in average battery life between the two brands.")
+else:
+    print("Decision: Fail to reject H0")
+    print("Conclusion: There is no sufficient evidence")
+    print("of a difference in average battery life.")
+
+print("-----------------------------------")
+
+# Visualization
+plt.figure(figsize=(8, 5))
+
+plt.boxplot(
+    [brand_A, brand_B],
+    tick_labels=["Brand A", "Brand B"]
+)
+
+plt.title("Smartphone Battery Life Comparison")
+plt.xlabel("Smartphone Brands")
+plt.ylabel("Battery Life (Hours)")
+plt.grid(axis="y", alpha=0.3)
+
+plt.tight_layout()
+plt.show()
